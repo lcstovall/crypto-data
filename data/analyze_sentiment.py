@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""Add VADER tweet sentiment labels and a compact summary to the analysis data."""
+"""Add sentiment labels to the main CSV and write detailed sentiment outputs."""
 
 import csv
-import re
 from collections import Counter
 from pathlib import Path
 
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+from coin_detection import mention_flags
 
 
 DATA_DIR = Path(__file__).resolve().parent
 INPUT = DATA_DIR / "processed" / "tweet_hourly_price_changes.csv"
 OUTPUT = DATA_DIR / "processed" / "tweet_sentiment_analysis.csv"
 SUMMARY = DATA_DIR / "processed" / "sentiment_summary.csv"
-
-# Match DOGE, $DOGE, Dogecoin, and the two-word spelling "Doge coin".
-DOGE_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(?:\$DOGE|DOGECOIN|DOGE|DOGE[ -]+COIN)(?![A-Za-z0-9_])", re.IGNORECASE)
 INDEX_COLUMNS = {"", "Unnamed: 0"}
+GENERATED_COLUMNS = {
+    "coin_indicator", "sentiment_label", "sentiment_compound", "sentiment_positive",
+    "sentiment_neutral", "sentiment_negative", "doge_related",
+    "doge_sentiment_compound", "doge_sentiment_label",
+}
 
 
 def label(compound):
@@ -27,71 +30,108 @@ def label(compound):
     return "neutral"
 
 
+def write_csv(path, fieldnames, rows):
+    temp_path = path.with_suffix(path.suffix + ".tmp")
+    with temp_path.open("w", newline="", encoding="utf-8") as target:
+        writer = csv.DictWriter(target, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    temp_path.replace(path)
+
+
 def main():
     analyzer = SentimentIntensityAnalyzer()
     with INPUT.open("r", newline="", encoding="utf-8-sig") as source:
         reader = csv.DictReader(source)
-        source_fields = [field for field in (reader.fieldnames or []) if field not in INDEX_COLUMNS]
-        rows = list(reader)
+        original_fields = reader.fieldnames or []
+        source_rows = list(reader)
 
-    added_fields = [
-        "sentiment_compound", "sentiment_positive", "sentiment_neutral",
-        "sentiment_negative", "sentiment_label", "doge_related",
-        "doge_sentiment_compound", "doge_sentiment_label",
+    base_fields = [
+        field for field in original_fields
+        if field not in INDEX_COLUMNS and field not in GENERATED_COLUMNS
     ]
-    fields = source_fields + added_fields
+    if "tweet_text" not in base_fields:
+        raise ValueError("tweet_text column is missing from the input CSV")
+
+    main_fields = base_fields + ["coin_indicator", "sentiment_label"]
+    detailed_fields = main_fields + [
+        "sentiment_compound", "sentiment_positive", "sentiment_neutral",
+        "sentiment_negative", "doge_related", "doge_sentiment_compound",
+        "doge_sentiment_label",
+    ]
+    main_rows = []
+    detailed_rows = []
     all_counts = Counter()
     doge_counts = Counter()
+    legacy_mismatches = 0
+    expanded_mismatches = 0
+    expanded_text_matches = 0
     doge_tweets = 0
 
-    with OUTPUT.open("w", newline="", encoding="utf-8") as target:
-        writer = csv.DictWriter(target, fieldnames=fields, extrasaction="ignore")
-        writer.writeheader()
-        for row in rows:
-            text = row.get("tweet_text") or ""
-            scores = analyzer.polarity_scores(text)
-            overall_label = label(scores["compound"])
-            all_counts[overall_label] += 1
-            is_doge_related = bool(DOGE_PATTERN.search(text))
+    for source_row in source_rows:
+        text = source_row.get("tweet_text") or ""
+        old_value = source_row.get("coin_indicator", "")
+        legacy_value = int("bitcoin" in text.lower()) + 2 * int("dogecoin" in text.lower())
+        if old_value not in ("", None):
+            legacy_mismatches += int(int(old_value) != legacy_value)
 
-            row["sentiment_compound"] = f"{scores['compound']:.6f}"
-            row["sentiment_positive"] = f"{scores['pos']:.6f}"
-            row["sentiment_neutral"] = f"{scores['neu']:.6f}"
-            row["sentiment_negative"] = f"{scores['neg']:.6f}"
-            row["sentiment_label"] = overall_label
-            row["doge_related"] = "1" if is_doge_related else "0"
+        bitcoin_mentioned, doge_mentioned = mention_flags(text)
+        updated_coin_indicator = int(bitcoin_mentioned) + 2 * int(doge_mentioned)
+        expanded_mismatches += int(old_value not in ("", None) and int(old_value) != updated_coin_indicator)
+        expanded_text_matches += int(legacy_value != updated_coin_indicator)
+        scores = analyzer.polarity_scores(text)
+        overall_label = label(scores["compound"])
+        all_counts[overall_label] += 1
+        doge_tweets += int(doge_mentioned)
 
-            if is_doge_related:
-                doge_tweets += 1
-                doge_counts[overall_label] += 1
-                row["doge_sentiment_compound"] = f"{scores['compound']:.6f}"
-                row["doge_sentiment_label"] = overall_label
-            else:
-                row["doge_sentiment_compound"] = ""
-                row["doge_sentiment_label"] = "not_doge_related"
-            writer.writerow(row)
+        row = {field: source_row.get(field, "") for field in base_fields}
+        row["coin_indicator"] = str(updated_coin_indicator)
+        row["sentiment_label"] = overall_label
+        main_rows.append(row)
+
+        detailed_row = dict(row)
+        detailed_row["sentiment_compound"] = f"{scores['compound']:.6f}"
+        detailed_row["sentiment_positive"] = f"{scores['pos']:.6f}"
+        detailed_row["sentiment_neutral"] = f"{scores['neu']:.6f}"
+        detailed_row["sentiment_negative"] = f"{scores['neg']:.6f}"
+        detailed_row["doge_related"] = "1" if doge_mentioned else "0"
+        if doge_mentioned:
+            doge_counts[overall_label] += 1
+            detailed_row["doge_sentiment_compound"] = f"{scores['compound']:.6f}"
+            detailed_row["doge_sentiment_label"] = overall_label
+        else:
+            detailed_row["doge_sentiment_compound"] = ""
+            detailed_row["doge_sentiment_label"] = "not_doge_related"
+        detailed_rows.append(detailed_row)
+
+    # Update the main table and keep the richer scores in a separate companion CSV.
+    write_csv(INPUT, main_fields, main_rows)
+    write_csv(OUTPUT, detailed_fields, detailed_rows)
 
     summary_fields = [
         "scope", "tweet_count", "positive_count", "positive_pct",
         "neutral_count", "neutral_pct", "negative_count", "negative_pct",
     ]
-    with SUMMARY.open("w", newline="", encoding="utf-8") as target:
-        writer = csv.DictWriter(target, fieldnames=summary_fields)
-        writer.writeheader()
-        for scope, counts, total in (
-            ("all_tweets", all_counts, len(rows)),
-            ("doge_mentioned_tweets", doge_counts, doge_tweets),
-        ):
-            record = {"scope": scope, "tweet_count": total}
-            for category in ("positive", "neutral", "negative"):
-                count = counts[category]
-                pct = 100 * count / total if total else 0
-                record[f"{category}_count"] = count
-                record[f"{category}_pct"] = f"{pct:.2f}"
-            writer.writerow(record)
+    summary_rows = []
+    for scope, counts, total in (
+        ("all_tweets", all_counts, len(source_rows)),
+        ("doge_mentioned_tweets", doge_counts, doge_tweets),
+    ):
+        record = {"scope": scope, "tweet_count": total}
+        for category in ("positive", "neutral", "negative"):
+            count = counts[category]
+            pct = 100 * count / total if total else 0
+            record[f"{category}_count"] = count
+            record[f"{category}_pct"] = f"{pct:.2f}"
+        summary_rows.append(record)
+    write_csv(SUMMARY, summary_fields, summary_rows)
 
-    print(f"Scored {len(rows):,} tweets; {doge_tweets:,} matched DOGE terms.")
-    print(f"Tweet-level results: {OUTPUT}")
+    print(f"Scored {len(source_rows):,} tweets; {doge_tweets:,} matched DOGE-aware rules.")
+    print(f"Current coin_indicator values matching the original helper: {len(source_rows) - legacy_mismatches:,}.")
+    print(f"Current coin_indicator values matching ticker-aware rules: {len(source_rows) - expanded_mismatches:,}.")
+    print(f"Tweet texts with additional ticker/spelling matches: {expanded_text_matches:,}.")
+    print(f"Updated main data: {INPUT}")
+    print(f"Detailed sentiment: {OUTPUT}")
     print(f"Summary: {SUMMARY}")
 
 

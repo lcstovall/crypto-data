@@ -9,8 +9,13 @@ The processed CSVs compare Elon Musk's archived tweets with hourly Binance spot 
 - `raw/Binance_BTCUSDT_2023-10-20_to_latest.csv`, `raw/Binance_DOGEUSDT_2023-10-20_to_latest.csv` — supplemental hourly candles downloaded from Binance's public spot market-data API.
 - `processed/daily_tweets_crypto.csv` — daily post counts and daily BTC/DOGE price summaries.
 - `processed/tweet_hourly_price_changes.csv` — tweet text and an estimated one-hour BTC/DOGE price movement around each post.
+- `processed/coin_indicator_audit.csv` — row-count audit of current coin labels against the original and expanded rules.
 - `processed/tweet_sentiment_analysis.csv` — tweet-level VADER scores and overall / DOGE-mention sentiment labels.
 - `processed/sentiment_summary.csv` — positive, neutral, and negative counts and percentages for all tweets and DOGE-mention tweets.
+- `coin_detection.py` — shared Bitcoin and Dogecoin mention rules.
+- `audit_coin_indicator.py` — compares the current indicator with the original and expanded rules.
+- `add_columns.py` — updates the `coin_indicator` field without adding an index column.
+- `coin_detection.py` — shared ticker-aware Bitcoin and Dogecoin mention rules.
 - `build_datasets.py` — rebuilds processed tables from the saved raw files without network access.
 - `update_prices.py` — refreshes hourly candles through the latest completed hour.
 - `analyze_sentiment.py` — scores the latest per-tweet CSV and writes the two sentiment outputs.
@@ -48,11 +53,26 @@ The processed CSVs compare Elon Musk's archived tweets with hourly Binance spot 
 | `doge_price_end_usdt` | DOGE/USDT hourly close at the end observation. |
 | `doge_change_usdt` | DOGE end price minus DOGE start price, in USDT. |
 | `doge_change_pct` | DOGE percent change: `(end price / start price - 1) * 100`. |
-| `coin_indicator` | Keyword flag from the latest project update: `0` neither coin, `1` Bitcoin only, `2` Dogecoin only, `3` both. It checks for the strings `bitcoin` and `dogecoin`; it does not catch every ticker or nickname. |
+| `coin_indicator` | `0` neither, `1` Bitcoin only, `2` Dogecoin only, `3` both. It recognizes `bitcoin`/`dogecoin` text plus common `$BTC`, `BTCUSDT`, `$DOGE`, `DOGEUSDT`, and `doge coin` variants. The rules are in `coin_detection.py`. |
+| `sentiment_label` | VADER label for the full tweet: `positive` if the compound score is at least 0.05, `negative` if at most -0.05, and `neutral` otherwise. |
 
 The hourly price table estimates the move because it does not have minute-by-minute prices. For example, a tweet at 10:37 UTC uses closes at 11:00 and 12:00 UTC. A row is included only when both coins have both required price observations. These measurements show price movements around tweet times; they do not establish that a tweet caused the movement.
 
-The current input CSV also has two unnamed pandas index columns (` ` and `Unnamed: 0`). They are row-number artifacts, not analytical variables, and are omitted from `tweet_sentiment_analysis.csv`.
+The latest pulled CSV had two unnamed pandas index columns (` ` and `Unnamed: 0`). They were row-number artifacts, not analytical variables; they have been removed from the updated main file and the sentiment output.
+
+## Coin indicator audit
+
+Spencer's original helper calculated the numeric mapping correctly on all 103,055 rows. Its text check only searched for the strings `bitcoin` and `dogecoin`, so BTC/DOGE tickers and shorter Doge spellings were missed. The expanded rules retain those original matches and add common ticker and spelling variants. They reclassify 1,134 rows. The audit report records the updated counts: 101,734 neither, 49 Bitcoin only, 1,266 Dogecoin only, and 6 both.
+
+### `coin_indicator_audit.csv` columns
+
+| Column | Meaning |
+|---|---|
+| `metric` | Name of the audit measure. |
+| `value` | Count for that measure. |
+| `details` | Rule or category being described. |
+
+The current audit confirms all 103,055 rows match the expanded rules; 1,134 texts also match a ticker or spelling variant that the original helper missed.
 
 ## Sentiment outputs
 
@@ -65,7 +85,7 @@ The current input CSV also has two unnamed pandas index columns (` ` and `Unname
 | `sentiment_neutral` | VADER neutral score from 0 to 1. |
 | `sentiment_negative` | VADER negative score from 0 to 1. |
 | `sentiment_label` | `positive` when compound >= 0.05, `negative` when <= -0.05, and `neutral` otherwise. |
-| `doge_related` | `1` when the tweet text contains `doge`, `$DOGE`, `dogecoin`, or `doge coin`, case-insensitively; otherwise `0`. |
+| `doge_related` | `1` when the tweet text matches the expanded Dogecoin rules in `coin_detection.py`; otherwise `0`. This currently matches 1,272 rows. |
 | `doge_sentiment_compound` | Full-tweet compound score for a DOGE-related tweet; blank otherwise. |
 | `doge_sentiment_label` | Full-tweet label for a DOGE-related tweet; `not_doge_related` otherwise. |
 
@@ -95,3 +115,5 @@ To score the currently saved tweet-price dataset, install the pinned dependencie
 ```powershell
 python data\analyze_sentiment.py
 ```
+
+The audit script can be run with `python data\audit_coin_indicator.py`. The sentiment script also refreshes `coin_indicator`, appends `sentiment_label` to the main tweet-price CSV, and rebuilds the detailed sentiment and summary outputs. It writes CSVs without pandas row-index artifacts.

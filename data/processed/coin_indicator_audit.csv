@@ -1,0 +1,10 @@
+metric,value,details
+rows_checked,103055,Rows in tweet_hourly_price_changes.csv
+current_values_matching_original_helper,101921,Current value matches the original full-name-only helper
+current_values_matching_ticker_aware_rules,103055,Current value matches the expanded name/ticker rules
+current_mismatches_ticker_aware_rules,0,Current value differs from the expanded name/ticker rules
+tweets_reclassified_by_ticker_aware_rules,1134,Tweet text contains a ticker/spelling variant missed by the original helper
+updated_neither,101734,Updated coin_indicator=0
+updated_bitcoin_only,49,Updated coin_indicator=1
+updated_dogecoin_only,1266,Updated coin_indicator=2
+updated_both,6,Updated coin_indicator=3
