@@ -14,6 +14,8 @@ The processed CSVs compare Elon Musk's archived tweets with hourly Binance spot 
 - `processed/sentiment_summary.csv` — positive, neutral, and negative counts and percentages for all tweets, DOGE-mention tweets, and crypto-mention tweets.
 - `processed/tweet_minute_price_changes.csv` — BTC/DOGE price changes over 5, 15, 30, and 60 minutes after each tweet, calculated from Binance 1-minute candles.
 - `processed/minute_window_correlation_summary.csv` — Pearson/Spearman sentiment correlations and positive-vs-negative return comparisons for each short window and coin.
+- `processed/crypto_event_matched_windows.csv` — crypto-mention events and their matched same-day non-crypto tweet controls.
+- `processed/crypto_event_match_summary.csv` — paired DOGE event-return comparisons, including adjusted p-values.
 - `coin_detection.py` — shared Bitcoin and Dogecoin mention rules.
 - `audit_coin_indicator.py` — compares the current indicator with the original and expanded rules.
 - `add_columns.py` — updates the `coin_indicator` field without adding an index column.
@@ -76,6 +78,14 @@ The hourly price table estimates the move because it does not have minute-by-min
 For example, a tweet at 10:37:24 UTC uses the last completed minute candle before 10:37:24 as its baseline. The 5-minute measurement ends at the close of the candle aligned 5 minutes later; all horizons use matching start/end minute offsets. Binance Spot archive timestamps are milliseconds through 2024 and microseconds from January 2025; the script normalizes both formats to UTC. If the exact baseline or horizon minute is missing, the actual earlier candle time remains visible, but the affected price and return are left blank and excluded from the summary. In this data, three tweets have missing baseline minutes and two more have missing 5- and 60-minute endpoints.
 
 `minute_window_correlation_summary.csv` calculates correlations after grouping tweets that use the same start and end candle pair, so one market move is not counted repeatedly just because several tweets share it. `all_tweets` uses the overall VADER compound score; `crypto_related_tweets` includes only tweets matching the crypto keyword screen and uses its crypto sentiment score. The summary also gives mean returns by positive/neutral/negative average sentiment per unique window, Welch test p-values comparing positive and negative windows, and Benjamini–Hochberg adjusted q-values across the 16 horizon/asset/scope combinations for each test family. Some windows overlap in clock time, so inferential statistics should be treated as exploratory. Results are associations, not causal effects.
+
+## Matched crypto event comparison
+
+`analyze_crypto_event_matches.py` is a second, exploratory comparison. It keeps the first tweet after at least 60 minutes without another Musk tweet, then matches each crypto-related event one-to-one to the nearest non-crypto event on the same UTC date, at least 60 minutes away. `same_day_nearest` may match to a control before or after the crypto tweet. `same_day_control_before_tweet` is the stricter sensitivity check that only uses controls occurring earlier. Matching without replacement controls for same-day conditions and avoids reusing a control event.
+
+`crypto_event_match_summary.csv` reports three paired measures: signed DOGE returns, absolute DOGE returns, and DOGE return minus BTC return. It reports Wilcoxon signed-rank tests for pairs and after averaging pair differences by event date, with Benjamini–Hochberg q-values across the 12 horizon/measure comparisons within each matching method. In the current sample, the nearest same-day match found a larger typical DOGE move at 5 and 15 minutes after crypto events; the event-day q-values for absolute DOGE movement were about 0.033. The control-before-tweet sensitivity sample had 82 pairs across 77 dates and did not retain statistically significant results after adjustment. Treat the finding as tentative association: tweets may be posted in response to market movement, and this observational match cannot establish causation.
+
+`crypto_event_matched_windows.csv` contains each crypto tweet, its control tweet, their time gap, labels, and BTC/DOGE returns at all four horizons. `match_type` identifies the matching variant; `control_before_crypto_tweet` is 1 when the control occurred first and 0 when it occurred afterward.
 
 The latest pulled CSV had two unnamed pandas index columns (` ` and `Unnamed: 0`). They were row-number artifacts, not analytical variables; they have been removed from the updated main file and the sentiment output.
 
@@ -142,6 +152,12 @@ To refresh the short-horizon tweet-price analysis (requires internet access to B
 
 ```powershell
 python data\analyze_minute_windows.py
+```
+
+To rebuild the same-day matched event comparison from the saved minute-window file, run:
+
+```powershell
+python data\analyze_crypto_event_matches.py
 ```
 
 The audit script can be run with `python data\audit_coin_indicator.py`. The sentiment script also refreshes `coin_indicator`, appends `sentiment_label` to the main tweet-price CSV, and rebuilds the detailed sentiment and summary outputs. It writes CSVs without pandas row-index artifacts.
