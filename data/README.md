@@ -86,6 +86,14 @@ For example, a tweet at 10:37:24 UTC uses the last completed minute candle befor
 
 `figures/strongest_raw_subgroup_correlation.svg` plots the largest raw Pearson result: Bitcoin-mention tweets' full-text VADER score against the next 5-minute DOGE return, grouped to 55 unique price windows. The observed correlation is 0.294 (raw p = 0.029), but its Benjamini–Hochberg adjusted q-value is 0.836, so it is not statistically significant after accounting for the 32 comparisons. `figures/general_short_window_correlations.svg` compares BTC and DOGE correlations for all tweets and crypto-related tweets over 5, 15, 30, and 60 minutes; those general correlations are close to zero. Both figures are descriptive and do not establish causation. Rebuild them with `python data/plot_correlation_figures.py`; the script uses only Python's standard library.
 
+### H1 2021 DOGE-mention correlation figure
+
+`figures/h1_2021_doge_tweet_correlation.pdf` is the vector figure for papers; `.svg` is another vector export and `.png` is a 600-dpi raster export. `figures/h1_2021_doge_tweet_correlation.csv` contains the plotted estimates. The plot compares each unique tweet-price window containing a DOGE-related tweet with windows for other Musk tweets on the same date. It reports date-conditioned point-biserial correlations between the DOGE-mention indicator and subsequent DOGE returns. Identical price windows are collapsed so a repeated tweet in the same market window does not repeat the return observation.
+
+The date-conditioned estimation sample is 270 unique windows on 27 dates: 44 DOGE-mention windows and 226 other Musk-tweet windows. Two additional DOGE-mention windows fall on dates without a same-day comparison group and are omitted from this date-conditioned statistic. Two-sided permutation tests shuffle the DOGE indicator among windows within each date (20,000 draws); Benjamini–Hochberg q-values adjust the four horizons. Results are r = 0.454 (q = 0.0001) at 5 minutes, r = 0.302 (q = 0.0001) at 15 minutes, r = 0.165 (q = 0.0091) at 30 minutes, and r = 0.074 (q = 0.2011) at 60 minutes.
+
+This is an association, not a causal estimate. H1 2021 was selected after observing the 2021 price spike; the reported q-values adjust for the four horizons but not for selecting the period. Rebuild the figure and summary table with `python data/plot_h1_2021_doge_correlation.py` after installing the dependencies in `requirements.txt`.
+
 The direct DOGE-mention subset (1,272 tweets; 1,235 unique windows) had sentiment correlations with DOGE returns of 0.027, 0.021, 0.002, and 0.003 at 5, 15, 30, and 60 minutes. One raw result in the BTC-mention subset was larger (sentiment vs. DOGE 5-minute return, `r` = 0.294, `p` = 0.029; 55 unique windows), but its adjusted `q` = 0.836 across the 32 checks. It is not reliable evidence of a relationship.
 
 ## Matched crypto event comparison
