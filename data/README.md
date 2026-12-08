@@ -12,6 +12,8 @@ The processed CSVs compare Elon Musk's archived tweets with hourly Binance spot 
 - `processed/coin_indicator_audit.csv` — row-count audit of current coin labels against the original and expanded rules.
 - `processed/tweet_sentiment_analysis.csv` — tweet-level VADER scores and overall / DOGE-mention / crypto-mention sentiment labels.
 - `processed/sentiment_summary.csv` — positive, neutral, and negative counts and percentages for all tweets, DOGE-mention tweets, and crypto-mention tweets.
+- `processed/tweet_minute_price_changes.csv` — BTC/DOGE price changes over 5, 15, 30, and 60 minutes after each tweet, calculated from Binance 1-minute candles.
+- `processed/minute_window_correlation_summary.csv` — Pearson/Spearman sentiment correlations and positive-vs-negative return comparisons for each short window and coin.
 - `coin_detection.py` — shared Bitcoin and Dogecoin mention rules.
 - `audit_coin_indicator.py` — compares the current indicator with the original and expanded rules.
 - `add_columns.py` — updates the `coin_indicator` field without adding an index column.
@@ -59,6 +61,22 @@ The processed CSVs compare Elon Musk's archived tweets with hourly Binance spot 
 
 The hourly price table estimates the move because it does not have minute-by-minute prices. For example, a tweet at 10:37 UTC uses closes at 11:00 and 12:00 UTC. A row is included only when both coins have both required price observations. These measurements show price movements around tweet times; they do not establish that a tweet caused the movement.
 
+## Minute-window outputs
+
+`tweet_minute_price_changes.csv` retains one row per tweet and adds minute-candle prices and percent changes for 5, 15, 30, and 60-minute horizons. It is built by `analyze_minute_windows.py` from Binance's public monthly Spot 1-minute Kline archives. The script downloads only the archives needed for the tweet date range and processes them in memory; raw minute archives are not committed.
+
+| Column pattern | Meaning and calculation |
+|---|---|
+| `btc_start_candle_open_utc`, `doge_start_candle_open_utc` | UTC open time of the last fully closed 1-minute candle before the tweet. |
+| `btc_price_start_usdt`, `doge_price_start_usdt` | Close of that last fully closed candle, used as the baseline price. |
+| `{btc,doge}_candle_open_{5,15,30,60}m_utc` | UTC open time of the candle used at the requested horizon. The close of this candle is sampled at the same minute offset as the baseline. |
+| `{btc,doge}_price_{5,15,30,60}m_usdt` | Close of the minute candle at that horizon, in USDT. |
+| `{btc,doge}_change_{5,15,30,60}m_pct` | Percent change from the baseline close to the horizon close: `(horizon price / start price - 1) * 100`. |
+
+For example, a tweet at 10:37:24 UTC uses the last completed minute candle before 10:37:24 as its baseline. The 5-minute measurement ends at the close of the candle aligned 5 minutes later; all horizons use matching start/end minute offsets. Binance Spot archive timestamps are milliseconds through 2024 and microseconds from January 2025; the script normalizes both formats to UTC. If the exact baseline or horizon minute is missing, the actual earlier candle time remains visible, but the affected price and return are left blank and excluded from the summary. In this data, three tweets have missing baseline minutes and two more have missing 5- and 60-minute endpoints.
+
+`minute_window_correlation_summary.csv` calculates correlations after grouping tweets that use the same start and end candle pair, so one market move is not counted repeatedly just because several tweets share it. `all_tweets` uses the overall VADER compound score; `crypto_related_tweets` includes only tweets matching the crypto keyword screen and uses its crypto sentiment score. The summary also gives mean returns by positive/neutral/negative average sentiment per unique window, Welch test p-values comparing positive and negative windows, and Benjamini–Hochberg adjusted q-values across the 16 horizon/asset/scope combinations for each test family. Some windows overlap in clock time, so inferential statistics should be treated as exploratory. Results are associations, not causal effects.
+
 The latest pulled CSV had two unnamed pandas index columns (` ` and `Unnamed: 0`). They were row-number artifacts, not analytical variables; they have been removed from the updated main file and the sentiment output.
 
 ## Coin indicator audit
@@ -101,6 +119,7 @@ The crypto keyword screen is defined in `coin_detection.py`. It recognizes gener
 - Tweet archive: https://github.com/cmj/elontweets/blob/main/elonmusk-all-tweets.csv
 - Original hourly price archive: https://github.com/nktcodes/Crypto-Hourly-Data
 - Binance public Kline API: https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints#klinecandlestick-data
+- Binance public Spot minute archive and timestamp format notes: https://github.com/binance/binance-public-data
 
 ## Rebuild
 
@@ -117,6 +136,12 @@ To score the currently saved tweet-price dataset, install the pinned dependencie
 
 ```powershell
 python data\analyze_sentiment.py
+```
+
+To refresh the short-horizon tweet-price analysis (requires internet access to Binance Public Data), run:
+
+```powershell
+python data\analyze_minute_windows.py
 ```
 
 The audit script can be run with `python data\audit_coin_indicator.py`. The sentiment script also refreshes `coin_indicator`, appends `sentiment_label` to the main tweet-price CSV, and rebuilds the detailed sentiment and summary outputs. It writes CSVs without pandas row-index artifacts.
