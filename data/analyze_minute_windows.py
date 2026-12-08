@@ -129,14 +129,26 @@ def add_bh_adjusted_pvalues(rows, p_field, q_field):
 
 def score_summary_rows(output):
     rows = []
-    for scope, source, score_column in (
+    coin_indicator = pd.to_numeric(output["coin_indicator"], errors="coerce")
+    scopes = (
         ("all_tweets", output, "sentiment_compound"),
         (
             "crypto_related_tweets",
             output.loc[output["crypto_sentiment_label"] != "not_crypto_related"],
             "crypto_sentiment_compound",
         ),
-    ):
+        (
+            "bitcoin_mentioned_tweets",
+            output.loc[coin_indicator.isin([1, 3])],
+            "sentiment_compound",
+        ),
+        (
+            "dogecoin_mentioned_tweets",
+            output.loc[coin_indicator.isin([2, 3])],
+            "sentiment_compound",
+        ),
+    )
+    for scope, source, score_column in scopes:
         for horizon in HORIZONS:
             for asset in SYMBOLS:
                 return_column = f"{asset}_change_{horizon}m_pct"

@@ -13,6 +13,7 @@ See [`data/README.md`](data/README.md) for the complete column dictionary, calcu
 - [`data/processed/tweet_minute_price_changes.csv`](data/processed/tweet_minute_price_changes.csv): tweet-level BTC/DOGE returns over 5, 15, 30, and 60 minutes using Binance 1-minute candles.
 - [`data/processed/minute_window_correlation_summary.csv`](data/processed/minute_window_correlation_summary.csv): sentiment/return correlations and positive-versus-negative return comparisons by horizon.
 - [`data/processed/crypto_event_matched_windows.csv`](data/processed/crypto_event_matched_windows.csv) and [`data/processed/crypto_event_match_summary.csv`](data/processed/crypto_event_match_summary.csv): an exploratory same-day matched comparison of isolated crypto-mention tweets and non-crypto tweet events.
+- [`data/processed/crypto_event_prepost_pairs.csv`](data/processed/crypto_event_prepost_pairs.csv) and [`data/processed/crypto_event_prepost_summary.csv`](data/processed/crypto_event_prepost_summary.csv): formal matched pre/post estimates for the full sample, 2021, and Dec 2024–Jan 2025.
 - [`data/processed/coin_indicator_audit.csv`](data/processed/coin_indicator_audit.csv): audit of Spencer's original coin flags and the expanded ticker-aware rules.
 
 VADER labels 46.38% of all tweets positive, 36.05% neutral, and 17.57% negative. Among 1,272 tweets matching DOGE terms, it labels 48.19% positive, 21.70% neutral, and 30.11% negative. These are broad lexicon-based labels; DOGE sentiment reuses each matching tweet's full-text score and does not isolate sentiment aimed specifically at Dogecoin.
@@ -23,6 +24,6 @@ The current keyword screen matches 1,254 of 103,055 tweets: 583 positive (46.49%
 
 The original `coin_indicator` values matched Spencer's helper on all 103,055 rows. That helper only searched for `bitcoin` and `dogecoin`; expanded rules now also recognize common BTC/DOGE tickers and spellings, reclassifying 1,134 rows.
 
-Short-window analysis groups tweets sharing the same price interval before calculating correlations. Correlations between tweet sentiment and subsequent 5–60-minute BTC/DOGE returns are near zero in the current sample. A matched event comparison found larger DOGE moves after isolated crypto-mention tweets than after nearby same-day non-crypto tweet events at 5–15 minutes, but this result weakened under a control-before-tweet sensitivity check. It is a tentative association, not evidence that tweets caused the moves; see the data guide for methods and limitations.
+Short-window sentiment correlations are near zero. A post-only same-day matched comparison initially suggested larger DOGE moves after crypto-mention tweets, but a formal pre/post comparison using prior same-day controls found no statistically significant effect after correction, including in the 2021 and Dec 2024–Jan 2025 slices. The project therefore does not establish a robust tweet-related price effect; see the data guide for the full method and limitations.
 
 The price archive is through the latest completed hourly candle included in the raw files. The per-tweet price results are descriptive event-window changes, not causal estimates.
