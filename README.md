@@ -12,6 +12,8 @@ See [`data/README.md`](data/README.md) for the complete column dictionary, calcu
 - [`data/processed/sentiment_summary.csv`](data/processed/sentiment_summary.csv): positive, neutral, and negative counts and percentages for all tweets, DOGE-mention tweets, and crypto-mention tweets.
 - [`data/processed/tweet_minute_price_changes.csv`](data/processed/tweet_minute_price_changes.csv): tweet-level BTC/DOGE returns over 5, 15, 30, and 60 minutes using Binance 1-minute candles.
 - [`data/processed/minute_window_correlation_summary.csv`](data/processed/minute_window_correlation_summary.csv): sentiment/return correlations and positive-versus-negative return comparisons by horizon.
+- [`data/figures/strongest_raw_subgroup_correlation.svg`](data/figures/strongest_raw_subgroup_correlation.svg): scatterplot of the largest raw subgroup result, clearly labeled exploratory and not significant after correction.
+- [`data/figures/general_short_window_correlations.svg`](data/figures/general_short_window_correlations.svg): general all-tweets and crypto-related correlations for BTC and DOGE at 5–60 minutes.
 - [`data/processed/crypto_event_matched_windows.csv`](data/processed/crypto_event_matched_windows.csv) and [`data/processed/crypto_event_match_summary.csv`](data/processed/crypto_event_match_summary.csv): an exploratory same-day matched comparison of isolated crypto-mention tweets and non-crypto tweet events.
 - [`data/processed/crypto_event_prepost_pairs.csv`](data/processed/crypto_event_prepost_pairs.csv) and [`data/processed/crypto_event_prepost_summary.csv`](data/processed/crypto_event_prepost_summary.csv): formal matched pre/post estimates for the full sample, 2021, and Dec 2024–Jan 2025.
 - [`data/processed/coin_indicator_audit.csv`](data/processed/coin_indicator_audit.csv): audit of Spencer's original coin flags and the expanded ticker-aware rules.
@@ -25,5 +27,7 @@ The current keyword screen matches 1,254 of 103,055 tweets: 583 positive (46.49%
 The original `coin_indicator` values matched Spencer's helper on all 103,055 rows. That helper only searched for `bitcoin` and `dogecoin`; expanded rules now also recognize common BTC/DOGE tickers and spellings, reclassifying 1,134 rows.
 
 Short-window sentiment correlations are near zero. A post-only same-day matched comparison initially suggested larger DOGE moves after crypto-mention tweets, but a formal pre/post comparison using prior same-day controls found no statistically significant effect after correction, including in the 2021 and Dec 2024–Jan 2025 slices. The project therefore does not establish a robust tweet-related price effect; see the data guide for the full method and limitations.
+
+The largest raw short-window Pearson correlation is between full-tweet VADER sentiment for Bitcoin-mention tweets and the next 5-minute DOGE return (r = 0.294, n = 55 unique price windows, raw p = 0.029). It does not survive the Benjamini–Hochberg adjustment across 32 comparisons (q = 0.836), so it is exploratory rather than evidence of a reliable effect. See the two figures in [`data/figures`](data/figures) and regenerate them with `python data/plot_correlation_figures.py`.
 
 The price archive is through the latest completed hourly candle included in the raw files. The per-tweet price results are descriptive event-window changes, not causal estimates.
