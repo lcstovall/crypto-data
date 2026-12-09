@@ -94,6 +94,12 @@ The DOGE estimation sample is 270 unique windows on 27 dates (44 DOGE-mention an
 
 These are associations, not causal estimates. H1 2021 was selected after observing the 2021 price spike; the reported q-values adjust for the eight coin × horizon checks but not for selecting the period. Rebuild both figures and their summary table with `python data/plot_h1_2021_coin_correlations.py` after installing the dependencies in `requirements.txt`.
 
+### All-history DOGE mention correlation figure
+
+`figures/all_time_doge_tweet_correlation.pdf` is the paper-ready vector figure for every available DOGE-price tweet window from July 2019 through November 20, 2026. PNG and SVG exports and `figures/all_time_doge_tweet_correlations.csv` are alongside it. The analysis groups repeated tweets that share the same DOGE start and end price candles into one unique window. For each date with both DOGE-mention and other-tweet windows, it computes a within-date point-biserial correlation between DOGE mention (binary) and the subsequent DOGE return. This controls for day-level differences in market conditions.
+
+The estimation sample has 23,933 unique windows on 347 dates: 1,233 DOGE-mention windows and 22,700 other-tweet windows. Two additional DOGE-mention windows occur on dates without any same-day non-DOGE comparison, so they cannot contribute to this within-date estimate. Two-sided permutation tests shuffle mention labels within each date (20,000 draws); Benjamini–Hochberg q-values adjust the four return horizons. The estimates are r = 0.086 (q = 0.0001) at 5 minutes, r = 0.050 (q = 0.0001) at 15 minutes, r = 0.028 (q = 0.0004) at 30 minutes, and r = 0.004 (q = 0.6151) at 60 minutes. Although the first three are statistically distinguishable from zero under this procedure, their magnitudes are small. These are correlations, not causal effects. Rebuild the figure and estimates with `python data/plot_all_time_doge_correlations.py`.
+
 The direct DOGE-mention subset (1,272 tweets; 1,235 unique windows) had sentiment correlations with DOGE returns of 0.027, 0.021, 0.002, and 0.003 at 5, 15, 30, and 60 minutes. One raw result in the BTC-mention subset was larger (sentiment vs. DOGE 5-minute return, `r` = 0.294, `p` = 0.029; 55 unique windows), but its adjusted `q` = 0.836 across the 32 checks. It is not reliable evidence of a relationship.
 
 ## Matched crypto event comparison
