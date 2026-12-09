@@ -151,7 +151,7 @@ def main():
         }
     )
     fig, ax = plt.subplots(figsize=(7.2, 5.0))
-    fig.subplots_adjust(left=0.13, right=0.97, top=0.82, bottom=0.32)
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.84, bottom=0.16)
 
     x = np.array([row["horizon_minutes"] for row in results], dtype=float)
     y = np.array([row["within_date_point_biserial_r"] for row in results])
@@ -194,38 +194,14 @@ def main():
         fontsize=12,
         fontweight="normal",
     )
-    fig.text(
-        0.13,
-        0.235,
-        "H1 2021; 270 unique tweet-price windows on 27 dates containing both groups "
-        "(44 DOGE-mention; 226 other Musk-tweet windows).",
-        ha="left",
-        va="top",
-        fontsize=8,
-        color="#333333",
-    )
-    fig.text(
-        0.13,
-        0.17,
-        "Date-conditioned association; two-sided within-date label permutation (20,000 draws); "
-        "BH q-values adjust four horizons.",
-        ha="left",
-        va="top",
-        fontsize=8,
-        color="#333333",
-    )
-    fig.text(
-        0.13,
-        0.105,
-        "Exploratory: H1 2021 was selected after observing the 2021 price spike; period selection is not adjusted.",
-        ha="left",
-        va="top",
-        fontsize=8,
-        color="#555555",
-    )
-
     base = OUT_DIR / "h1_2021_doge_tweet_correlation"
-    fig.savefig(base.with_suffix(".svg"), bbox_inches="tight")
+    svg_path = base.with_suffix(".svg")
+    fig.savefig(svg_path, bbox_inches="tight")
+    svg_text = svg_path.read_text(encoding="utf-8")
+    svg_path.write_text(
+        "\n".join(line.rstrip() for line in svg_text.splitlines()) + "\n",
+        encoding="utf-8",
+    )
     fig.savefig(base.with_suffix(".pdf"), bbox_inches="tight")
     fig.savefig(base.with_suffix(".png"), dpi=600, bbox_inches="tight", facecolor="white")
     plt.close(fig)
