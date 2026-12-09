@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 1080 690">
+<rect width="100%" height="100%" fill="white"/>
+<text x="62.0" y="45.0" font-family="Arial, sans-serif" font-size="22" fill="#17252a" font-weight="bold" text-anchor="start">Largest raw subgroup correlation: exploratory</text>
+<text x="62.0" y="72.0" font-family="Arial, sans-serif" font-size="13" fill="#52636a" font-weight="normal" text-anchor="start">Bitcoin-mention tweets vs. Dogecoin return over the next 5 minutes</text>
+<line x1="115.0" y1="125" x2="115.0" y2="565" stroke="#e4e9eb"/>
+<text x="115.0" y="589.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="middle">-1.0</text>
+<line x1="300.0" y1="125" x2="300.0" y2="565" stroke="#e4e9eb"/>
+<text x="300.0" y="589.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="middle">-0.5</text>
+<line x1="485.0" y1="125" x2="485.0" y2="565" stroke="#e4e9eb"/>
+<text x="485.0" y="589.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="middle">0.0</text>
+<line x1="670.0" y1="125" x2="670.0" y2="565" stroke="#e4e9eb"/>
+<text x="670.0" y="589.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="middle">0.5</text>
+<line x1="855.0" y1="125" x2="855.0" y2="565" stroke="#e4e9eb"/>
+<text x="855.0" y="589.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="middle">1.0</text>
+<line x1="115" y1="565.0" x2="855" y2="565.0" stroke="#e4e9eb"/>
+<text x="103.0" y="569.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="end">-3.96%</text>
+<line x1="115" y1="455.0" x2="855" y2="455.0" stroke="#e4e9eb"/>
+<text x="103.0" y="459.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="end">-1.98%</text>
+<line x1="115" y1="345.0" x2="855" y2="345.0" stroke="#e4e9eb"/>
+<text x="103.0" y="349.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="end">0.00%</text>
+<line x1="115" y1="235.0" x2="855" y2="235.0" stroke="#e4e9eb"/>
+<text x="103.0" y="239.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="end">1.98%</text>
+<line x1="115" y1="125.0" x2="855" y2="125.0" stroke="#e4e9eb"/>
+<text x="103.0" y="129.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="end">3.96%</text>
+<line x1="115" y1="345.0" x2="855" y2="345.0" stroke="#7e8c91" stroke-dasharray="5 5"/>
+<line x1="115.0" y1="369.0" x2="855.0" y2="292.1" stroke="#d4553d" stroke-width="2.5"/>
+<circle cx="240.91" cy="337.84" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="249.35" cy="347.84" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="253.45" cy="348.29" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="344.33" cy="333.62" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="358.76" cy="345.00" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="363.23" cy="334.75" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="367.27" cy="354.49" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="383.92" cy="354.69" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="392.50" cy="308.15" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="427.72" cy="317.40" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="447.00" cy="365.18" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="481.52" cy="334.09" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="392.95" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="377.21" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="354.13" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="351.92" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="346.80" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="345.00" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="345.00" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="344.12" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="340.19" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="338.09" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="333.20" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="331.20" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="329.38" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="329.29" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="318.19" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="311.30" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="257.74" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="233.68" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="485.00" cy="211.27" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="494.55" cy="344.41" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="494.55" cy="333.35" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="568.73" cy="362.04" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="586.08" cy="388.49" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="602.73" cy="348.19" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="602.73" cy="336.33" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="618.64" cy="341.68" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="640.96" cy="352.50" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="640.96" cy="320.77" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="647.95" cy="331.82" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="647.95" cy="327.33" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="654.76" cy="366.09" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="654.76" cy="360.87" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="696.60" cy="332.83" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="696.60" cy="222.68" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="701.78" cy="213.28" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="706.78" cy="355.52" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="724.98" cy="329.54" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="732.75" cy="176.28" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="740.60" cy="315.49" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="762.72" cy="347.00" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="783.74" cy="141.30" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="804.12" cy="342.53" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<circle cx="806.49" cy="320.21" r="5" fill="#2878a5" fill-opacity="0.72" stroke="white" stroke-width="0.8"/>
+<rect x="115" y="125" width="740" height="440" fill="none" stroke="#8a989d"/>
+<text x="485.0" y="620.0" font-family="Arial, sans-serif" font-size="14" fill="#263238" font-weight="normal" text-anchor="middle">Mean VADER sentiment score for tweets in price window</text>
+<text x="28" y="345.0" transform="rotate(-90 28 345.0)" font-family="Arial, sans-serif" font-size="14" fill="#263238" text-anchor="middle">DOGE return after tweet (%)</text>
+<rect x="885" y="138" width="158" height="175" rx="8" fill="#f3f7f8" stroke="#d7e0e3"/>
+<text x="905.0" y="169.0" font-family="Arial, sans-serif" font-size="20" fill="#17252a" font-weight="bold" text-anchor="start">r = 0.294</text>
+<text x="905.0" y="198.0" font-family="Arial, sans-serif" font-size="13" fill="#263238" font-weight="normal" text-anchor="start">raw p = 0.029</text>
+<text x="905.0" y="222.0" font-family="Arial, sans-serif" font-size="13" fill="#263238" font-weight="normal" text-anchor="start">BH q = 0.836</text>
+<text x="905.0" y="246.0" font-family="Arial, sans-serif" font-size="13" fill="#263238" font-weight="normal" text-anchor="start">n = 55 windows</text>
+<text x="62.0" y="625.0" font-family="Arial, sans-serif" font-size="13" fill="#8d3b2d" font-weight="bold" text-anchor="start">Exploratory only: largest of 32 tested scope × horizon × asset correlations; not significant after multiple-test correction.</text>
+<text x="62.0" y="650.0" font-family="Arial, sans-serif" font-size="12" fill="#52636a" font-weight="normal" text-anchor="start">Each dot is one unique price window; duplicates were averaged for sentiment. All observations are shown.</text>
+</svg>
