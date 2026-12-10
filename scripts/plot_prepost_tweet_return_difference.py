@@ -91,7 +91,7 @@ def main():
     ax.axhline(0, color="#777", lw=1.0, ls="--")
     ax.xaxis.set_major_locator(mdates.YearLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y", tz=timezone.utc))
-    ax.set_xlabel("Tweet Data")
+    ax.set_xlabel("Tweet Year (UTC)")
     ax.set_ylabel("Return Difference")
     ax.grid(axis="y", color="#ddd", lw=.7)
     ax.set_axisbelow(True)
