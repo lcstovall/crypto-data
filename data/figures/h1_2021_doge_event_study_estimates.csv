@@ -1,5 +1,0 @@
-period,horizon_minutes,matched_doge_tweet_events,event_dates,mean_did_doge_return_pp,ci95_t_low_pp,ci95_t_high_pp,exact_sign_flip_p,bh_q_four_horizons
-H1 2021,5,6,6,4.4087397,-1.2147851,10.032264,0.125,0.5
-H1 2021,15,6,6,0.86424052,-3.0654399,4.793921,0.625,0.84375
-H1 2021,30,6,6,-0.74138022,-8.3534815,6.870721,0.84375,0.84375
-H1 2021,60,6,6,1.3336127,-10.073171,12.740397,0.78125,0.84375
