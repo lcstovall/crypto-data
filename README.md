@@ -32,9 +32,11 @@ python scripts/plot_prepost_tweet_return_difference.py
 (cd analysis && python -m nbconvert --to notebook --execute --inplace predictions_figures.ipynb)
 ```
 
-The notebook prints DOGE MSE, RMSE, MAE, and R² for the full chronological
-test set and saves them in `results/doge_prediction_metrics.csv`. The
-prediction figures show only a 100-observation segment of that test set.
+The notebook compares the models with a previous-day-close persistence
+baseline on the full chronological test set. It prints an MSE table and
+DOGE MSE, RMSE, MAE, and R² for each model, and saves the metrics in
+`results/doge_prediction_metrics.csv`. The prediction figures show only a
+100-observation segment of that test set.
 
 ## License
 
