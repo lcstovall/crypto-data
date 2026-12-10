@@ -25,6 +25,10 @@ The processed CSVs compare Elon Musk's archived tweets with hourly Binance spot 
 - `build_datasets.py` — rebuilds processed tables from the saved raw files without network access.
 - `update_prices.py` — refreshes hourly candles through the latest completed hour.
 - `analyze_sentiment.py` — scores the latest per-tweet CSV and writes the two sentiment outputs.
+- `paper_style.py` — shared paper-figure style (serif font, axis styling) and `save_figure()`, which writes SVG, PDF and 600-dpi PNG versions to `figures/`. Used by `plot_event_activity.py` and `anaysis/hourly_tradecount_regression.ipynb`.
+- `plot_event_activity.py` — plots the matched event study's DOGE volume and trade-count estimates (all dates and 2021) to `figures/event_study_doge_trading_activity.*`, with the plotted values in `figures/event_study_doge_trading_activity_estimates.csv`. Run after `analyze_crypto_event_study.py`.
+
+`anaysis/hourly_tradecount_regression.ipynb` writes the paper figure `figures/hourly_doge_tweet_event_time_2021.*` (Dogecoin trade counts around 2021 Dogecoin-tweet hours) when run.
 - `analyze_minute_windows.py` — downloads minute archives and builds the 5–60-minute tweet-price file.
 - `analyze_crypto_event_matches.py` — matches isolated crypto-mention events to same-day non-crypto tweet events.
 - `analyze_crypto_event_study.py` — downloads daily minute candles and calculates matched pre/post event estimates.
@@ -123,6 +127,14 @@ The direct DOGE-mention subset (1,272 tweets; 1,235 unique windows) had sentimen
 `crypto_event_prepost_pairs.csv` contains the event and control candle times and returns, with column patterns `{crypto,control}_{btc,doge}_{pre,post}_return_pct_{5,15,30,60}m`. `did_doge_directional_{5,15,30,60}m_pp` is the pre/post difference-in-differences for signed DOGE return; `did_doge_volatility_{5,15,30,60}m_pp` applies it to absolute DOGE returns; `did_doge_minus_btc_{5,15,30,60}m_pp` applies it to DOGE returns minus BTC returns. A row is usable only when exact minute candles exist for every price in its calculation. `crypto_event_prepost_summary.csv` reports pair counts, event-date counts, effect estimates, Wilcoxon tests after averaging by date, and Benjamini–Hochberg q-values across the 12 outcome/horizon combinations for each period and matching method.
 
 In the primary prior-control design, 82 pairs across 77 dates showed no statistically significant pre/post effect after multiple-test adjustment. The period checks were also inconclusive: 2021 had 20 pairs across 19 dates, and December 2024–January 2025 had 8 pairs across 8 dates. In the secondary nearest-control design, nominal differences did not survive adjustment. The earlier post-only comparison therefore does not establish a robust tweet-related DOGE effect. This observational analysis cannot prove causality.
+
+### Trading activity (volume and trade count)
+
+The same script also measures trading activity in the same minute candles each pre and post return spans: the pre window is the `h` fully closed minutes ending at the baseline candle, and the post window is the next `h` minutes, starting with the minute containing the tweet. Values come from the Binance 1-minute archives' quote-asset volume (USDT) and number-of-trades columns. A window is used only when all `h` minute candles exist.
+
+For each tweet, coin, and horizon, the outcome is `log(post total / pre total)`; the pair outcome is the crypto tweet's log ratio minus its control's. A value of `0.69` means activity grew about twice as much (`e^0.69 ≈ 2`) after the crypto tweet as after the control. `crypto_event_prepost_pairs.csv` appends `{crypto,control}_{btc,doge}_{pre,post}_{volume_usdt,trades}_{5,15,30,60}m`, the per-tweet `{crypto,control}_{btc,doge}_{volume,trades}_log_ratio_{h}m`, and `did_{btc,doge}_{volume,trades}_log_ratio_{h}m`. These columns follow the existing price columns, which are unchanged.
+
+`crypto_event_prepost_activity_summary.csv` has the same layout as the price summary, with `_log` in place of `_pp` in the difference column names. Its Benjamini–Hochberg q-values are computed over its own 16 coin × measure × horizon tests per period and matching method, so the price summary's q-values are unaffected. Events are the same crypto-keyword matches as the price analysis, so most events from late 2024 onward match on "DOGE" in the government-department sense or through @handles.
 
 The latest pulled CSV had two unnamed pandas index columns (` ` and `Unnamed: 0`). They were row-number artifacts, not analytical variables; they have been removed from the updated main file and the sentiment output.
 

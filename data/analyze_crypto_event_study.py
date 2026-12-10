@@ -24,12 +24,17 @@ DATA_DIR = Path(__file__).resolve().parent
 INPUT = DATA_DIR / "processed" / "crypto_event_matched_windows.csv"
 PAIRS_OUTPUT = DATA_DIR / "processed" / "crypto_event_prepost_pairs.csv"
 SUMMARY_OUTPUT = DATA_DIR / "processed" / "crypto_event_prepost_summary.csv"
+ACTIVITY_SUMMARY_OUTPUT = DATA_DIR / "processed" / "crypto_event_prepost_activity_summary.csv"
 HORIZONS = (5, 15, 30, 60)
 MATCH_TYPES = ("same_day_control_before_tweet", "same_day_nearest")
 ASSETS = {"btc": "BTCUSDT", "doge": "DOGEUSDT"}
 MINUTE_US = 60_000_000
 BASE_URL = "https://data.binance.vision/data/spot/daily/klines"
 METRICS = ("doge_directional", "doge_volatility", "doge_minus_btc")
+# Trading-activity outcomes: log(post-window total / pre-window total), then
+# event minus control. Binance kline columns 7 and 8 are quote-asset (USDT)
+# volume and number of trades.
+ACTIVITY_FIELDS = {"volume_usdt": "volume", "trades": "trades"}
 
 
 def download_day(symbol, day):
@@ -50,14 +55,16 @@ def download_day(symbol, day):
             frame = pd.read_csv(
                 io.BytesIO(csv_bytes),
                 header=0 if has_header else None,
-                usecols=[0, 4],
+                usecols=[0, 4, 7, 8],
                 dtype=str,
             )
             raw_open = pd.to_numeric(frame.iloc[:, 0], errors="raise").to_numpy(dtype=np.int64)
             close = pd.to_numeric(frame.iloc[:, 1], errors="raise").to_numpy(dtype=np.float64)
+            quote_volume = pd.to_numeric(frame.iloc[:, 2], errors="raise").to_numpy(dtype=np.float64)
+            trades = pd.to_numeric(frame.iloc[:, 3], errors="raise").to_numpy(dtype=np.float64)
             open_us = raw_open if raw_open.max() > 100_000_000_000_000 else raw_open * 1_000
             order = np.argsort(open_us, kind="stable")
-            return symbol, day, open_us[order], close[order]
+            return symbol, day, open_us[order], close[order], quote_volume[order], trades[order]
         except urllib.error.HTTPError as error:
             if error.code == 404:
                 raise RuntimeError(f"Missing Binance daily archive: {url}") from error
@@ -74,11 +81,50 @@ def candle_price(day_data, symbol, timestamp_us):
     day = pd.to_datetime(timestamp_us, unit="us", utc=True).strftime("%Y-%m-%d")
     if (symbol, day) not in day_data:
         return np.nan, np.nan, False
-    opens, closes = day_data[(symbol, day)]
+    opens, closes = day_data[(symbol, day)][:2]
     index = np.searchsorted(opens, timestamp_us, side="left")
     if index >= len(opens) or opens[index] != timestamp_us:
         return np.nan, np.nan, False
     return int(opens[index]), float(closes[index]), True
+
+
+def window_activity(day_data, symbol, first_open_us, minutes):
+    """Sum USDT volume and trade count over `minutes` consecutive candles.
+
+    Returns NaNs unless every minute candle in the window exists exactly.
+    """
+    totals = {"volume_usdt": 0.0, "trades": 0.0}
+    for step in range(minutes):
+        timestamp_us = first_open_us + step * MINUTE_US
+        day = pd.to_datetime(timestamp_us, unit="us", utc=True).strftime("%Y-%m-%d")
+        if (symbol, day) not in day_data:
+            return {key: np.nan for key in totals}
+        opens, _, volumes, trades = day_data[(symbol, day)]
+        index = np.searchsorted(opens, timestamp_us, side="left")
+        if index >= len(opens) or opens[index] != timestamp_us:
+            return {key: np.nan for key in totals}
+        totals["volume_usdt"] += float(volumes[index])
+        totals["trades"] += float(trades[index])
+    return totals
+
+
+def event_activity(day_data, symbol, timestamp, horizon):
+    """Activity in the same candles the pre and post returns span.
+
+    The pre window is the `horizon` fully closed minutes ending at the baseline
+    candle; the post window is the next `horizon` minutes, starting with the
+    minute that contains the tweet.
+    """
+    base_open = minute_open_before(timestamp)
+    pre = window_activity(day_data, symbol, base_open - (horizon - 1) * MINUTE_US, horizon)
+    post = window_activity(day_data, symbol, base_open + MINUTE_US, horizon)
+    return pre, post
+
+
+def log_ratio(post, pre):
+    if not (np.isfinite(post) and np.isfinite(pre)) or post <= 0 or pre <= 0:
+        return np.nan
+    return float(np.log(post / pre))
 
 
 def minute_open_before(timestamp, horizon=0):
@@ -138,7 +184,24 @@ def add_bh_qvalues(rows, p_field, q_field, match_type, period):
         rows[index][q_field] = f"{q_value:.8g}"
 
 
-def make_summary(pairs):
+def price_measures(horizon):
+    return {
+        "doge_directional": f"did_doge_directional_{horizon}m_pp",
+        "doge_volatility": f"did_doge_volatility_{horizon}m_pp",
+        "doge_minus_btc": f"did_doge_minus_btc_{horizon}m_pp",
+    }
+
+
+def activity_measures(horizon):
+    return {
+        f"{asset}_{label}_log_ratio": f"did_{asset}_{label}_log_ratio_{horizon}m"
+        for asset in ASSETS
+        for label in ACTIVITY_FIELDS.values()
+    }
+
+
+def make_summary(pairs, measures_for=price_measures, unit="pp"):
+    """Summarize one family of measures; BH q-values are computed within it."""
     rows = []
     event_dates = pd.to_datetime(pairs["event_day_utc"])
     period_sets = {
@@ -151,12 +214,7 @@ def make_summary(pairs):
     for period, period_rows in period_sets.items():
         for match_type, match_rows in period_rows.groupby("match_type", sort=False):
             for horizon in HORIZONS:
-                measures = {
-                    "doge_directional": f"did_doge_directional_{horizon}m_pp",
-                    "doge_volatility": f"did_doge_volatility_{horizon}m_pp",
-                    "doge_minus_btc": f"did_doge_minus_btc_{horizon}m_pp",
-                }
-                for metric, column in measures.items():
+                for metric, column in measures_for(horizon).items():
                     valid = match_rows.dropna(subset=[column])
                     day_values = valid.groupby("event_day_utc")[column].mean()
                     rows.append(
@@ -167,10 +225,10 @@ def make_summary(pairs):
                             "measure": metric,
                             "matched_pairs": int(valid.shape[0]),
                             "event_days": int(day_values.shape[0]),
-                            "mean_pair_difference_pp": f"{valid[column].mean():.8f}" if len(valid) else "",
-                            "median_pair_difference_pp": f"{valid[column].median():.8f}" if len(valid) else "",
-                            "mean_event_day_difference_pp": f"{day_values.mean():.8f}" if len(day_values) else "",
-                            "median_event_day_difference_pp": f"{day_values.median():.8f}" if len(day_values) else "",
+                            f"mean_pair_difference_{unit}": f"{valid[column].mean():.8f}" if len(valid) else "",
+                            f"median_pair_difference_{unit}": f"{valid[column].median():.8f}" if len(valid) else "",
+                            f"mean_event_day_difference_{unit}": f"{day_values.mean():.8f}" if len(day_values) else "",
+                            f"median_event_day_difference_{unit}": f"{day_values.median():.8f}" if len(day_values) else "",
                             "wilcoxon_event_day_p": f"{wilcoxon_p(day_values):.8g}",
                         }
                     )
@@ -199,8 +257,8 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = [executor.submit(download_day, symbol, day) for symbol, day in requests]
         for index, future in enumerate(as_completed(futures), start=1):
-            symbol, day, opens, closes = future.result()
-            day_data[(symbol, day)] = (opens, closes)
+            symbol, day, opens, closes, volumes, trades = future.result()
+            day_data[(symbol, day)] = (opens, closes, volumes, trades)
             if index % 20 == 0 or index == len(futures):
                 print(f"Downloaded {index}/{len(futures)} daily minute archives", flush=True)
 
@@ -241,16 +299,37 @@ def main():
                     record[f"did_{metric}_{horizon}m_pp"] = event_diff - control_diff
                 else:
                     record[f"did_{metric}_{horizon}m_pp"] = np.nan
+
+        # Trading activity, appended after the price columns.
+        for horizon in HORIZONS:
+            ratios = {}
+            for prefix, timestamp in (("crypto", event_time), ("control", control_time)):
+                for asset, symbol in ASSETS.items():
+                    pre, post = event_activity(day_data, symbol, timestamp, horizon)
+                    for field, label in ACTIVITY_FIELDS.items():
+                        record[f"{prefix}_{asset}_pre_{field}_{horizon}m"] = pre[field]
+                        record[f"{prefix}_{asset}_post_{field}_{horizon}m"] = post[field]
+                        ratio = log_ratio(post[field], pre[field])
+                        record[f"{prefix}_{asset}_{label}_log_ratio_{horizon}m"] = ratio
+                        ratios[(prefix, asset, label)] = ratio
+            for asset in ASSETS:
+                for label in ACTIVITY_FIELDS.values():
+                    record[f"did_{asset}_{label}_log_ratio_{horizon}m"] = (
+                        ratios[("crypto", asset, label)] - ratios[("control", asset, label)]
+                    )
         pair_rows.append(record)
 
     pairs = pd.DataFrame(pair_rows)
     pairs.to_csv(PAIRS_OUTPUT, index=False, encoding="utf-8", float_format="%.12g")
     summary = make_summary(pairs)
     summary.to_csv(SUMMARY_OUTPUT, index=False, encoding="utf-8")
+    activity_summary = make_summary(pairs, activity_measures, unit="log")
+    activity_summary.to_csv(ACTIVITY_SUMMARY_OUTPUT, index=False, encoding="utf-8")
     for match_type, group in pairs.groupby("match_type"):
         print(f"{match_type}: {len(group)} matched pairs, {group.event_day_utc.nunique()} dates")
     print(f"Pre/post pair data: {PAIRS_OUTPUT}")
     print(f"Pre/post summary: {SUMMARY_OUTPUT}")
+    print(f"Pre/post trading-activity summary: {ACTIVITY_SUMMARY_OUTPUT}")
 
 
 if __name__ == "__main__":
