@@ -1,0 +1,2 @@
+asset,matched_tweet_bursts,event_dates,mean_pre_15m_return_pct_date_weighted,mean_post_5m_return_pct_date_weighted,mean_post_minus_pre_pp_date_weighted,ci95_low_pp,ci95_high_pp
+DOGE,18,18,0.27666835,4.8298877,4.5532193,1.4530741,7.6533646
