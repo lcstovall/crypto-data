@@ -126,13 +126,13 @@ def make_activity_figure() -> pd.DataFrame:
     ticks = [0.5, 1, 2, 4, 8, 20, 50, 100]
     ticks = [value for value in ticks if value <= upper_y]
     ax.set_yticks(ticks, [f"{value:g}×" for value in ticks])
-    ax.set_xticks(xs, [str(h) for h in HORIZONS], fontsize=12)
-    ax.tick_params(axis="y", labelsize=12)
+    ax.set_xticks(xs, [str(h) for h in HORIZONS], fontsize=18)
+    ax.tick_params(axis="y", labelsize=18)
     ax.set_xlim(-0.5, len(HORIZONS) - 0.5)
     ax.grid(axis="y", color="#dddddd", linewidth=0.6)
-    ax.set_xlabel("Minutes After Tweet", fontsize=13, labelpad=8)
-    ax.set_ylabel("Normalized Activity Growth", fontsize=13)
-    ax.legend(loc="upper right", fontsize=11, frameon=True)
+    ax.set_xlabel("Minutes After Tweet", fontsize=19.5, labelpad=8)
+    ax.set_ylabel("Normalized Activity Growth", fontsize=19.5)
+    ax.legend(loc="upper right", fontsize=16.5, frameon=True)
     save_figure(fig, "event_study_doge_trading_activity")
     return result
 
@@ -199,9 +199,9 @@ def make_hourly_figure() -> dict:
                 linewidth=1.1, markersize=5, zorder=3)
     ax.axvline(0, color="#bbbbbb", linewidth=0.8)
     ax.set_xticks(offsets)
-    ax.tick_params(axis="both", labelsize=12)
-    ax.set_xlabel("Hours Relative to Tweet", fontsize=13, labelpad=8)
-    ax.set_ylabel("Number of Trades", fontsize=13, labelpad=8)
+    ax.tick_params(axis="both", labelsize=18)
+    ax.set_xlabel("Hours Relative to Tweet", fontsize=19.5, labelpad=8)
+    ax.set_ylabel("Number of Trades", fontsize=19.5, labelpad=8)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:,.0f}"))
     ax.grid(axis="y", color="#dddddd", linewidth=0.6)
     fig.subplots_adjust(left=0.15, right=0.98, top=0.97, bottom=0.17)

@@ -82,7 +82,7 @@ def main():
     )
     summary.to_csv(SUMMARY, index=False, float_format="%.8g")
 
-    plt.rcParams.update({"font.size": 12, "axes.labelsize": 14, "xtick.labelsize": 12, "ytick.labelsize": 12})
+    plt.rcParams.update({"font.size": 18, "axes.labelsize": 21, "xtick.labelsize": 18, "ytick.labelsize": 18})
     fig, ax = plt.subplots(figsize=(9.0, 5.0))
     x = matched.tweet_time_utc
     y = matched.post_minus_pre_pp
